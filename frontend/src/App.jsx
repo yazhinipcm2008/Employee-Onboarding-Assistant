@@ -13,7 +13,7 @@ function App() {
   const [resources, setResources] = useState([]);
   const [error, setError] = useState('');
 
-  const API = 'http://localhost:5000/api';
+  const API = import.meta.env.VITE_API_URL || 'https://employee-onboarding-assistant-xt7d.onrender.com/api';
 
   const login = async (e) => {
     e.preventDefault();

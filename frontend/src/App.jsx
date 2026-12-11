@@ -5,15 +5,21 @@ function App() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [user, setUser] = useState(
-    JSON.parse(localStorage.getItem('employee') || 'null')
+    JSON.parse(sessionStorage.getItem('employee') || 'null')
   );
-  const [token, setToken] = useState(localStorage.getItem('token'));
+  const [token, setToken] = useState(sessionStorage.getItem('token'));
   const [page, setPage] = useState('Dashboard');
   const [checklists, setChecklists] = useState([]);
   const [resources, setResources] = useState([]);
   const [error, setError] = useState('');
 
   const API = import.meta.env.VITE_API_URL || 'https://employee-onboarding-assistant-xt7d.onrender.com/api';
+
+  // Clean up any old persistent localStorage session from earlier logins
+  useEffect(() => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('employee');
+  }, []);
 
   const login = async (e) => {
     e.preventDefault();
@@ -30,8 +36,8 @@ function App() {
 
       if (!response.ok) throw new Error(data.message || 'Login failed');
 
-      localStorage.setItem('token', data.token);
-      localStorage.setItem('employee', JSON.stringify(data.employee));
+      sessionStorage.setItem('token', data.token);
+      sessionStorage.setItem('employee', JSON.stringify(data.employee));
 
       setToken(data.token);
       setUser(data.employee);
@@ -89,17 +95,19 @@ function App() {
   };
 
   useEffect(() => {
-  if (token) {
-    loadData(token);
-  }
-}, [token]);
+    if (token) {
+      loadData(token);
+    }
+  }, [token]);
 
   const logout = () => {
+    sessionStorage.clear();
     localStorage.clear();
     setUser(null);
     setToken(null);
     setChecklists([]);
     setResources([]);
+    setPage('Dashboard');
   };
 
   if (!user) {
